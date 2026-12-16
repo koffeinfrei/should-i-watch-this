@@ -75,6 +75,9 @@ class MovieScore < ApplicationRecord
       record.assign_attributes(result.compact.slice(*MovieScore::SOURCES).to_h { ["#{_1}_value", _2] })
       # TODO: add `trailer_url` is somewhat hacked in here
       record.trailer_url = result[:trailer_url] if result[:trailer_url]
+      # make sure to update the record even if not dirty -> `recent?` will never be true in case a score
+      # is missing and the latest fetch still hasn't retrieved it
+      record.updated_at = Time.current
       record.save
       record
     end
